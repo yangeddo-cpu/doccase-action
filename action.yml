@@ -1,0 +1,25 @@
+name: DocCase Markdown check
+description: Check repository-relative Markdown links and image paths without modifying files.
+inputs:
+  root:
+    description: Directory to scan, relative to the checked-out workspace
+    default: '.'
+  bilingual:
+    description: Report heading differences between paired English and Chinese files
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Check local references
+      shell: bash
+      env:
+        DOC_ROOT: ${{ inputs.root }}
+        DOC_BILINGUAL: ${{ inputs.bilingual }}
+      run: |
+        set -eu
+        args=(--color never)
+        if [[ "$DOC_BILINGUAL" == true ]]; then args+=(--bilingual); fi
+        python3 -I "$GITHUB_ACTION_PATH/doccase.py" "${args[@]}" -- "$DOC_ROOT"
+branding:
+  icon: 'check-circle'
+  color: 'green'
